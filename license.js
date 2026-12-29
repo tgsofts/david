@@ -62,9 +62,11 @@ function hidePaywall() {
 }
 
 function openWhatsAppUrl(params) {
-  const base = ['https://', 'https://whatsapp.com', '/send?'].join('');
-  window.open(base + params.toString(), '_blank');
+  const host = ['api', 'whatsapp', 'com'].join('.');
+  const url = 'https://' + host + '/send?' + params.toString();
+  window.open(url, '_blank');
 }
+
 
 function shareWithFriend() {
   playSound('tap');
