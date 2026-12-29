@@ -148,37 +148,34 @@
 
   <!-- Footer -->
   <footer class="app-footer">
-    <span>Built by <strong>tgsofts</strong> • <a href="mailto:tziongvili@gmail.com">tziongvili@gmail.com</a></span>
+    <span>Built by <strong>tgsofts</strong> • <a href="mailto:tziongvili@gmail.com">tziongvili@gmail.com</a> • 100% Free & Local</span>
     <div style="display:flex; gap:10px; align-items:center;">
       <button class="btn btn-outline" style="padding:5px 12px; font-size:14px;" onclick="shareWithFriend()">📤 Share with a Friend</button>
-      <button class="btn btn-outline" style="padding:5px 12px; font-size:14px;" onclick="showPaywall()">🔑 License ($19)</button>
+      <button class="btn btn-success" style="padding:5px 12px; font-size:14px;" onclick="showSupportModal()">☕ Tip even $1</button>
     </div>
   </footer>
 
-  <!-- Paywall / License Modal -->
-  <div id="paywallModal" class="modal-backdrop">
-    <div class="modal" style="max-width:480px; text-align:center;">
+  <!-- Support / Tip Modal -->
+  <div id="supportModal" class="modal-backdrop">
+    <div class="modal" style="max-width:460px; text-align:center;">
       <div class="modal-header">
-        <h3>🔑 david POS — Lifetime License</h3>
+        <h3>☕ Support david POS</h3>
+        <button class="close-modal" onclick="hideSupportModal()">&times;</button>
       </div>
-      <div class="modal-body" style="gap:14px;">
+      <div class="modal-body" style="gap:16px;">
         <p style="font-size:18px; line-height:1.5;">
-          One-time payment: <strong>$19</strong> (No monthly fees)<br/>
-          Pay via <strong>Bit</strong> to: <strong style="font-size:21px; color:var(--primary);">0525914007</strong>
+          <strong>david POS</strong> is 100% free with no monthly fees.<br/>
+          If it helps your business, feel free to send a tip — <strong>even $1 is greatly appreciated!</strong> ❤️
         </p>
-        <button class="btn btn-success" style="justify-content:center; font-size:17px;" onclick="requestCodeOnWhatsApp()">
-          💬 Paid on Bit? Get Code on WhatsApp
-        </button>
-        <hr style="border:none; border-top:1px solid var(--border);" />
-        <div class="form-group">
-          <label>Enter Activation Code</label>
-          <input id="licenseCodeInput" placeholder="e.g. DAVID-VIP-001" style="text-align:center; font-weight:700; text-transform:uppercase;" />
+        <div style="background:#f6f7fb; padding:14px; border-radius:10px; border:1px solid var(--border);">
+          <div style="font-size:15px; color:var(--text-muted);">Send a tip via <strong>Bit</strong> to:</div>
+          <div style="font-size:24px; font-weight:800; color:var(--primary); margin-top:4px;">052-5914007</div>
         </div>
-        <button class="btn btn-primary" style="justify-content:center; font-size:18px;" onclick="activateCode()">
-          ✅ Activate License
+        <button class="btn btn-success" style="justify-content:center; font-size:17px;" onclick="sendSupportWhatsApp()">
+          💬 Say Thanks on WhatsApp
         </button>
-        <button class="btn btn-outline" style="justify-content:center; font-size:14px;" onclick="hidePaywall()">
-          Try Demo Mode First
+        <button class="btn btn-outline" style="justify-content:center; font-size:15px;" onclick="hideSupportModal()">
+          Back to Cash Register
         </button>
       </div>
     </div>
