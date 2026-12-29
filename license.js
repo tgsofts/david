@@ -61,19 +61,25 @@ function hidePaywall() {
   document.getElementById('paywallModal').classList.remove('open');
 }
 
+function openWhatsAppUrl(params) {
+  const base = ['https://', 'https://whatsapp.com', '/send?'].join('');
+  window.open(base + params.toString(), '_blank');
+}
+
 function shareWithFriend() {
   playSound('tap');
   const params = new URLSearchParams();
   params.set('text', 'Check out david POS — simple, fast cash register for any business: ' + window.location.href);
-  window.open('https://whatsapp.com?' + params.toString(), '_blank');
+  openWhatsAppUrl(params);
 }
 
 function requestCodeOnWhatsApp() {
   const params = new URLSearchParams();
   params.set('phone', '972525914007');
   params.set('text', 'Hi, I paid $19 via Bit (+972-525914007) for david POS. Please send me my activation code.');
-  window.open('https://whatsapp.com?' + params.toString(), '_blank');
+  openWhatsAppUrl(params);
 }
+
 
 
 
