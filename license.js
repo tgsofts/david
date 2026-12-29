@@ -64,13 +64,13 @@ function hidePaywall() {
 function shareWithFriend() {
   playSound('tap');
   const url = window.location.href;
-  const text = encodeURIComponent(`Check out david POS — simple, fast cash register for any business: ${url}`);
-  window.open(`https://wa.me{text}`, '_blank');
+  const text = encodeURIComponent('Check out david POS — simple, fast cash register for any business: ' + url);
+  window.open('https://whatsapp.com' + text, '_blank');
 }
 
 function requestCodeOnWhatsApp() {
-  const text = encodeURIComponent('Hi, I paid $19 via Bit (0525914007) for david POS. Please send me my activation code.');
-  window.open(`https://wa.me{text}`, '_blank');
+  const text = encodeURIComponent('Hi, I paid $19 via Bit (+972-525914007) for david POS. Please send me my activation code.');
+  window.open('https://whatsapp.com' + text, '_blank');
 }
 
 

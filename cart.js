@@ -29,10 +29,10 @@ function handleSmartInput() {
     const mult = parseFloat(raw.slice(1));
     if (!isNaN(mult) && mult > 0 && cart.length > 0) {
       playSound('beep');
-      const last = cart[cart.length - 1];
-      last.qty = Math.max(1, Math.round(last.qty * mult));
-      renderCart();
-      showToast(`${last.name} x${last.qty}`);
+      const latest = cart[0];
+      latest.qty = Math.max(1, Math.round(latest.qty * mult));
+      renderCart(true);
+      showToast(`${latest.name} x${latest.qty}`);
     }
     smartInput.value = '';
     smartInput.focus();
@@ -47,10 +47,15 @@ function handleSmartInput() {
     return;
   }
 
+  addAsRandomPrice();
+}
+
+function addAsRandomPrice() {
+  const raw = smartInput.value.trim().replace(/^\*/, '');
   const amount = parseFloat(raw);
   if (!isNaN(amount) && amount > 0) {
     playSound('beep');
-    cart.push({
+    cart.unshift({
       id: 'rand_' + Date.now() + Math.random(),
       name: translations[currentLang].randomProduct,
       isRandom: true,
@@ -59,10 +64,10 @@ function handleSmartInput() {
       discount: 0,
       qty: 1
     });
-    renderCart();
-    smartInput.value = '';
-    smartInput.focus();
+    renderCart(true);
   }
+  smartInput.value = '';
+  smartInput.focus();
 }
 
 function addProductToCart(product) {
@@ -71,11 +76,13 @@ function addProductToCart(product) {
   const discount = family ? Number(family.discount || 0) : 0;
   const finalPrice = product.sellPrice * (1 - discount / 100);
 
-  const existing = cart.find(item => !item.isRandom && item.barcode === product.barcode);
-  if (existing) {
-    existing.qty += 1;
+  const existingIdx = cart.findIndex(item => !item.isRandom && item.barcode === product.barcode);
+  if (existingIdx !== -1) {
+    const item = cart.splice(existingIdx, 1)[0];
+    item.qty += 1;
+    cart.unshift(item);
   } else {
-    cart.push({
+    cart.unshift({
       id: product.barcode,
       barcode: product.barcode,
       name: product.name,
@@ -86,20 +93,20 @@ function addProductToCart(product) {
       qty: 1
     });
   }
-  renderCart();
+  renderCart(true);
 }
 
 function updateQty(index, delta) {
   playSound('tap');
   cart[index].qty += delta;
   if (cart[index].qty <= 0) cart.splice(index, 1);
-  renderCart();
+  renderCart(false);
 }
 
 function clearCart() {
   playSound('tap');
   cart = [];
-  renderCart();
+  renderCart(false);
 }
 
 function toggleCostInfo() {
@@ -121,7 +128,7 @@ function renderCostInfo() {
   el.textContent = `${t.costPrefix}: $${totalCost.toFixed(2)} | ${t.profitPrefix}: $${profit.toFixed(2)}`;
 }
 
-function renderCart() {
+function renderCart(highlightFirst = false) {
   const list = document.getElementById('cartList');
   list.innerHTML = '';
   let total = 0;
@@ -138,6 +145,10 @@ function renderCart() {
 
     const row = document.createElement('div');
     row.className = 'cart-item';
+    if (idx === 0 && highlightFirst) {
+      row.style.borderColor = 'var(--success)';
+      row.style.background = '#eefbf4';
+    }
     row.innerHTML = `
       <div>
         <div class="cart-item-name">${name} ${badge}</div>
@@ -164,7 +175,7 @@ function checkout() {
   db.salesHistory.push({ id: 'sale_' + Date.now(), date: new Date().toISOString(), total, cost, items: cart });
   saveDB();
   cart = [];
-  renderCart();
+  renderCart(false);
   showToast(translations[currentLang].saleCompleted);
   smartInput.focus();
 }

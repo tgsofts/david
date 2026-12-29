@@ -23,7 +23,7 @@ function openFamilyPicker(fam) {
   quickBtn.textContent = `+ ${fam.name} ($${price.toFixed(2)})`;
   quickBtn.onclick = () => {
     playSound('beep');
-    cart.push({
+    cart.unshift({
       id: 'fam_' + Date.now(),
       name: fam.name,
       isRandom: false,
@@ -32,7 +32,7 @@ function openFamilyPicker(fam) {
       discount: Number(fam.discount || 0),
       qty: 1
     });
-    renderCart();
+    renderCart(true);
     closeModal('familyPickerModal');
   };
   body.appendChild(quickBtn);
@@ -195,5 +195,4 @@ function showToast(msg) {
 }
 
 loadDB();
-renderFamiliesQuick();
-renderCart();
+setLang('en');

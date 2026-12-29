@@ -20,6 +20,7 @@
         <span data-i18n="importJson">Import JSON</span>
         <input type="file" accept=".json" hidden onchange="importJSON(event)" />
       </label>
+      <button class="btn btn-outline" onclick="openModal('helpModal')">❓ <span data-i18n="helpBtn">Help</span></button>
       <div class="lang-switch">
         <button class="lang-btn active" data-lang="en" onclick="setLang('en')">EN</button>
         <button class="lang-btn" data-lang="hi" onclick="setLang('hi')">हिंदी</button>
@@ -32,7 +33,8 @@
     <section class="panel">
       <div class="input-box">
         <input id="smartInput" class="smart-input" type="text" data-i18n-placeholder="inputPlaceholder" placeholder="Barcode, price, or *3..." autofocus />
-        <button class="btn btn-primary" style="font-size:22px;padding:0 24px;" onclick="handleSmartInput()" data-i18n="add">Add</button>
+        <button class="btn btn-primary" style="font-size:20px;padding:0 18px;" onclick="handleSmartInput()" data-i18n="add">Add</button>
+        <button class="btn btn-success" style="font-size:18px;padding:0 16px;" onclick="addAsRandomPrice()" data-i18n="priceBtn">💵 Price</button>
       </div>
       <div class="numpad">
         <button class="num-key" onclick="pressKey('1')">1</button>
@@ -130,6 +132,17 @@
         <button class="close-modal" onclick="closeModal('familyPickerModal')">&times;</button>
       </div>
       <div id="pickerBody" class="modal-body"></div>
+    </div>
+  </div>
+
+  <!-- Help Modal -->
+  <div id="helpModal" class="modal-backdrop">
+    <div class="modal" style="max-width:540px;">
+      <div class="modal-header">
+        <h3>❓ <span data-i18n="helpTitle">How to use david POS</span></h3>
+        <button class="close-modal" onclick="closeModal('helpModal')">&times;</button>
+      </div>
+      <div class="modal-body" id="helpContent" style="font-size:17px; line-height:1.6;"></div>
     </div>
   </div>
 

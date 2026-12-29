@@ -213,6 +213,7 @@ main {
   border-radius: 10px;
   padding: 12px 14px;
   gap: 10px;
+  transition: background 0.3s, border-color 0.3s;
 }
 
 .cart-item-name { font-size: 19px; font-weight: 700; }
