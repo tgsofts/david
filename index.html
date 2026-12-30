@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" dir="ltr">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -21,8 +21,18 @@
         <input type="file" accept=".json" hidden onchange="importJSON(event)" />
       </label>
       <button class="btn btn-outline" onclick="openModal('helpModal')">❓ <span data-i18n="helpBtn">Help</span></button>
+      
+      <div class="currency-switch">
+        <button class="curr-btn active" data-curr="₪" onclick="setCurrency('₪')">₪</button>
+        <button class="curr-btn" data-curr="$" onclick="setCurrency('$')">$</button>
+        <button class="curr-btn" data-curr="€" onclick="setCurrency('€')">€</button>
+        <button class="curr-btn" data-curr="₹" onclick="setCurrency('₹')">₹</button>
+        <button class="curr-btn" data-curr="¥" onclick="setCurrency('¥')">¥</button>
+      </div>
+
       <div class="lang-switch">
         <button class="lang-btn active" data-lang="en" onclick="setLang('en')">EN</button>
+        <button class="lang-btn" data-lang="he" onclick="setLang('he')">עב</button>
         <button class="lang-btn" data-lang="hi" onclick="setLang('hi')">हिंदी</button>
         <button class="lang-btn" data-lang="zh" onclick="setLang('zh')">中文</button>
       </div>
@@ -34,9 +44,9 @@
       <div class="input-box">
         <input id="smartInput" class="smart-input" type="text" data-i18n-placeholder="inputPlaceholder" placeholder="Barcode, price, or *3..." autofocus />
         <button class="btn btn-primary" style="font-size:20px;padding:0 18px;" onclick="handleSmartInput()" data-i18n="add">Add</button>
-        <button class="btn btn-success" style="font-size:18px;padding:0 16px;" onclick="addAsRandomPrice()" data-i18n="priceBtn">💵 Price</button>
+        <button class="btn btn-success" style="font-size:18px;padding:0 16px;" onclick="addAsRandomPrice()" id="priceBtn">₪ Price</button>
       </div>
-      <div class="numpad">
+      <div class="numpad" dir="ltr">
         <button class="num-key" onclick="pressKey('1')">1</button>
         <button class="num-key" onclick="pressKey('2')">2</button>
         <button class="num-key" onclick="pressKey('3')">3</button>
@@ -63,127 +73,33 @@
 
       <div class="cart-footer">
         <div class="cost-bar">
-          <button class="btn btn-outline" onclick="toggleCostInfo()" data-i18n="howMuchCostsMe">Info</button>
+          <button class="btn btn-outline" onclick="toggleCostInfo()" data-i18n="howMuchCostsMe"> ? </button>
           <span id="costInfoText" class="cost-details">---</span>
         </div>
         <div class="total-row">
           <span data-i18n="finalPrice">Final Price</span>
-          <span id="cartTotal" class="total-amount">$0.00</span>
+          <span id="cartTotal" class="total-amount">₪0.00</span>
         </div>
         <button class="btn btn-success checkout-btn" onclick="checkout()" data-i18n="payNow">Complete Sale</button>
       </div>
     </section>
   </main>
 
-  <!-- Modal 1: Product Families -->
-  <div id="familiesModal" class="modal-backdrop">
-    <div class="modal">
-      <div class="modal-header">
-        <h3 data-i18n="manageFamilies">Product Families</h3>
-        <button class="close-modal" onclick="closeModal('familiesModal')">&times;</button>
-      </div>
-      <div class="modal-body">
-        <form id="familyForm" class="form-grid" onsubmit="saveFamily(event)">
-          <input type="hidden" id="famId" />
-          <div class="form-group"><label data-i18n="familyName">Family Name</label><input id="famName" required /></div>
-          <div class="form-group"><label data-i18n="buyPrice">Buy Price</label><input id="famBuy" type="number" step="0.01" required /></div>
-          <div class="form-group"><label data-i18n="sellPrice">Sell Price</label><input id="famSell" type="number" step="0.01" required /></div>
-          <div class="form-group"><label data-i18n="discountPct">Discount %</label><input id="famDiscount" type="number" step="1" min="0" max="100" value="0" /></div>
-          <button type="submit" class="btn btn-success" style="align-self:end;" data-i18n="save">Save</button>
-        </form>
-        <table>
-          <thead><tr><th>Family</th><th>Buy</th><th>Sell</th><th>Discount</th><th>Actions</th></tr></thead>
-          <tbody id="familiesTableBody"></tbody>
-        </table>
-      </div>
-    </div>
-  </div>
-
-  <!-- Modal 2: Products -->
-  <div id="productsModal" class="modal-backdrop">
-    <div class="modal">
-      <div class="modal-header">
-        <h3 data-i18n="manageProducts">Products</h3>
-        <button class="close-modal" onclick="closeModal('productsModal')">&times;</button>
-      </div>
-      <div class="modal-body">
-        <form id="productForm" class="form-grid" onsubmit="saveProduct(event)">
-          <input type="hidden" id="prodEditOriginalBarcode" />
-          <div class="form-group"><label data-i18n="barcode">Barcode</label><input id="prodBarcode" required /></div>
-          <div class="form-group"><label data-i18n="productName">Product Name</label><input id="prodName" required /></div>
-          <div class="form-group"><label data-i18n="familyName">Family</label><select id="prodFamily" onchange="autofillFromFamily()"></select></div>
-          <div class="form-group"><label data-i18n="buyPrice">Buy Price</label><input id="prodBuy" type="number" step="0.01" required /></div>
-          <div class="form-group"><label data-i18n="sellPrice">Sell Price</label><input id="prodSell" type="number" step="0.01" required /></div>
-          <button type="submit" class="btn btn-success" style="align-self:end;" data-i18n="save">Save</button>
-        </form>
-        <table>
-          <thead><tr><th>Barcode</th><th>Name</th><th>Family</th><th>Buy</th><th>Sell</th><th>Actions</th></tr></thead>
-          <tbody id="productsTableBody"></tbody>
-        </table>
-      </div>
-    </div>
-  </div>
-
-  <!-- Quick Family Picker Modal -->
-  <div id="familyPickerModal" class="modal-backdrop">
-    <div class="modal" style="max-width:520px;">
-      <div class="modal-header">
-        <h3 id="pickerTitle">Family</h3>
-        <button class="close-modal" onclick="closeModal('familyPickerModal')">&times;</button>
-      </div>
-      <div id="pickerBody" class="modal-body"></div>
-    </div>
-  </div>
-
-  <!-- Help Modal -->
-  <div id="helpModal" class="modal-backdrop">
-    <div class="modal" style="max-width:540px;">
-      <div class="modal-header">
-        <h3>❓ <span data-i18n="helpTitle">How to use david POS</span></h3>
-        <button class="close-modal" onclick="closeModal('helpModal')">&times;</button>
-      </div>
-      <div class="modal-body" id="helpContent" style="font-size:17px; line-height:1.6;"></div>
-    </div>
-  </div>
-
-  <!-- Footer -->
   <footer class="app-footer">
     <span>Built by <strong>tgsofts</strong> • <a href="mailto:tziongvili@gmail.com">tziongvili@gmail.com</a> • 100% Free & Local</span>
     <div style="display:flex; gap:10px; align-items:center;">
-      <button class="btn btn-outline" style="padding:5px 12px; font-size:14px;" onclick="shareWithFriend()">📤 Share with a Friend</button>
-      <button class="btn btn-success" style="padding:5px 12px; font-size:14px;" onclick="showSupportModal()">☕ Tip even $1</button>
+      <button class="btn btn-outline" style="padding:5px 12px; font-size:14px;" onclick="shareWithFriend()">📤 <span data-i18n="shareBtn">Share with a Friend</span></button>
+      <button class="btn btn-success" style="padding:5px 12px; font-size:14px;" onclick="showSupportModal()">☕ <span data-i18n="tipBtn">Tip even $1</span></button>
     </div>
   </footer>
 
-  <!-- Support / Tip Modal -->
-  <div id="supportModal" class="modal-backdrop">
-    <div class="modal" style="max-width:460px; text-align:center;">
-      <div class="modal-header">
-        <h3>☕ Support david POS</h3>
-        <button class="close-modal" onclick="hideSupportModal()">&times;</button>
-      </div>
-      <div class="modal-body" style="gap:16px;">
-        <p style="font-size:18px; line-height:1.5;">
-          <strong>david POS</strong> is 100% free with no monthly fees.<br/>
-          If it helps your business, feel free to send a tip — <strong>even $1 is greatly appreciated!</strong> ❤️
-        </p>
-        <div style="background:#f6f7fb; padding:14px; border-radius:10px; border:1px solid var(--border);">
-          <div style="font-size:15px; color:var(--text-muted);">Send a tip via <strong>Bit</strong> to:</div>
-          <div style="font-size:24px; font-weight:800; color:var(--primary); margin-top:4px;">052-5914007</div>
-        </div>
-        <button class="btn btn-success" style="justify-content:center; font-size:17px;" onclick="sendSupportWhatsApp()">
-          💬 Say Thanks on WhatsApp
-        </button>
-        <button class="btn btn-outline" style="justify-content:center; font-size:15px;" onclick="hideSupportModal()">
-          Back to Cash Register
-        </button>
-      </div>
-    </div>
-  </div>
-
+  <!-- All Modals Injected Here -->
+  <div id="modalsRoot"></div>
   <div id="toast" class="toast"></div>
 
-  <script src="audio-i18n.js"></script>
+  <script src="modals-html.js"></script>
+ <script src="audio.js"></script>
+  <script src="i18n.js"></script>
   <script src="storage.js"></script>
   <script src="cart.js"></script>
   <script src="modals.js"></script>

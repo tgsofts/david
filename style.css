@@ -88,6 +88,7 @@ header {
 .btn-outline { background: var(--surface); color: var(--text); border: 1px solid var(--border); }
 .btn-outline:hover { background: #eef0f7; }
 
+.currency-switch,
 .lang-switch {
   display: flex;
   background: #eef0f7;
@@ -95,15 +96,22 @@ header {
   padding: 3px;
 }
 
+.curr-btn,
 .lang-btn {
   border: none;
   background: transparent;
-  padding: 6px 12px;
+  padding: 6px 10px;
   border-radius: 6px;
   font-size: 15px;
   font-weight: 700;
   cursor: pointer;
   color: var(--text-muted);
+}
+
+.curr-btn.active {
+  background: var(--surface);
+  color: var(--success-hover);
+  box-shadow: 0 1px 4px rgba(0,0,0,0.1);
 }
 
 .lang-btn.active {
@@ -317,6 +325,26 @@ th { background: #f6f7fb; color: var(--text-muted); }
   font-size: 17px; font-weight: 600; opacity: 0; transition: opacity 0.2s; z-index: 200;
 }
 .toast.show { opacity: 1; }
+
+/* RTL Support for Hebrew */
+[dir="rtl"] .brand-dot {
+  margin-right: 0;
+  margin-left: 38px;
+}
+
+[dir="rtl"] th,
+[dir="rtl"] td {
+  text-align: right;
+}
+
+[dir="rtl"] .cart-item-total {
+  text-align: left;
+}
+
+[dir="rtl"] .badge-discount {
+  margin-left: 0;
+  margin-right: 6px;
+}
 
 @media (max-width: 850px) {
   main { grid-template-columns: 1fr; overflow-y: auto; }

@@ -9,6 +9,16 @@ smartInput.addEventListener('keydown', (e) => {
   }
 });
 
+document.addEventListener('keydown', (e) => {
+  const receiptModal = document.getElementById('receiptModal');
+  if (receiptModal && receiptModal.classList.contains('open')) {
+    if (e.key === 'Escape' || e.key === 'Enter') {
+      e.preventDefault();
+      closeModal('receiptModal');
+    }
+  }
+});
+
 function pressKey(ch) {
   playSound('tap');
   smartInput.value += ch;
@@ -125,7 +135,7 @@ function renderCostInfo() {
   const totalSell = cart.reduce((s, i) => s + i.unitPrice * i.qty, 0);
   const profit = totalSell - totalCost;
   const t = translations[currentLang];
-  el.textContent = `${t.costPrefix}: $${totalCost.toFixed(2)} | ${t.profitPrefix}: $${profit.toFixed(2)}`;
+  el.textContent = `${t.costPrefix}: ${formatMoney(totalCost)} | ${t.profitPrefix}: ${formatMoney(profit)}`;
 }
 
 function renderCart(highlightFirst = false) {
@@ -152,19 +162,53 @@ function renderCart(highlightFirst = false) {
     row.innerHTML = `
       <div>
         <div class="cart-item-name">${name} ${badge}</div>
-        <div class="cart-item-sub">$${item.unitPrice.toFixed(2)}${item.barcode ? ' • #' + item.barcode : ''}</div>
+        <div class="cart-item-sub">${formatMoney(item.unitPrice)}${item.barcode ? ' • #' + item.barcode : ''}</div>
       </div>
       <div class="qty-controls">
         <button class="qty-btn" onclick="updateQty(${idx}, -1)">-</button>
         <span class="qty-val">${item.qty}</span>
         <button class="qty-btn" onclick="updateQty(${idx}, 1)">+</button>
       </div>
-      <div class="cart-item-total">$${lineTotal.toFixed(2)}</div>`;
+      <div class="cart-item-total">${formatMoney(lineTotal)}</div>`;
     list.appendChild(row);
   });
 
-  document.getElementById('cartTotal').textContent = `$${total.toFixed(2)}`;
+  document.getElementById('cartTotal').textContent = formatMoney(total);
   renderCostInfo();
+}
+
+function openReceiptModal(sale) {
+  const t = translations[currentLang];
+  const dateStr = new Date(sale.date).toLocaleString();
+  const receiptNum = sale.id.replace('sale_', '').slice(-6);
+
+  const itemsHtml = sale.items.map(item => {
+    const name = item.isRandom ? t.randomProduct : item.name;
+    const lineTotal = formatMoney(item.unitPrice * item.qty);
+    return `
+      <div class="receipt-row">
+        <span>${name} &times; ${item.qty}</span>
+        <strong>${lineTotal}</strong>
+      </div>`;
+  }).join('');
+
+  document.getElementById('receiptPrintArea').innerHTML = `
+    <div class="receipt-header">
+      <div class="receipt-brand">david POS</div>
+      <div class="receipt-meta">${t.receiptNo}: #${receiptNum}</div>
+      <div class="receipt-meta">${t.receiptDate}: ${dateStr}</div>
+    </div>
+    <div class="receipt-divider"></div>
+    <div class="receipt-items">${itemsHtml}</div>
+    <div class="receipt-divider"></div>
+    <div class="receipt-total-row">
+      <span>${t.receiptTotal}</span>
+      <span>${formatMoney(sale.total)}</span>
+    </div>
+    <div class="receipt-footer">${t.receiptThanks}</div>
+  `;
+
+  document.getElementById('receiptModal').classList.add('open');
 }
 
 function checkout() {
@@ -172,10 +216,16 @@ function checkout() {
   playSound('cash');
   const total = cart.reduce((s, i) => s + i.unitPrice * i.qty, 0);
   const cost = cart.reduce((s, i) => s + (i.buyPrice || 0) * i.qty, 0);
-  db.salesHistory.push({ id: 'sale_' + Date.now(), date: new Date().toISOString(), total, cost, items: cart });
+  const saleRecord = {
+    id: 'sale_' + Date.now(),
+    date: new Date().toISOString(),
+    total,
+    cost,
+    items: [...cart]
+  };
+  db.salesHistory.push(saleRecord);
   saveDB();
   cart = [];
   renderCart(false);
-  showToast(translations[currentLang].saleCompleted);
-  smartInput.focus();
+  openReceiptModal(saleRecord);
 }

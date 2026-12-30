@@ -4,7 +4,7 @@ function renderFamiliesQuick() {
   db.families.forEach(fam => {
     const card = document.createElement('div');
     card.className = 'family-card';
-    card.innerHTML = `<div class="family-card-name">${fam.name}</div><div class="family-card-meta">$${Number(fam.sellPrice).toFixed(2)}</div>`;
+    card.innerHTML = `<div class="family-card-name">${fam.name}</div><div class="family-card-meta">${formatMoney(fam.sellPrice)}</div>`;
     card.onclick = () => openFamilyPicker(fam);
     grid.appendChild(card);
   });
@@ -20,7 +20,7 @@ function openFamilyPicker(fam) {
   const quickBtn = document.createElement('button');
   quickBtn.className = 'btn btn-success';
   quickBtn.style.justifyContent = 'center';
-  quickBtn.textContent = `+ ${fam.name} ($${price.toFixed(2)})`;
+  quickBtn.textContent = `+ ${fam.name} (${formatMoney(price)})`;
   quickBtn.onclick = () => {
     playSound('beep');
     cart.unshift({
@@ -47,7 +47,7 @@ function openFamilyPicker(fam) {
       const btn = document.createElement('button');
       btn.className = 'btn btn-outline';
       btn.style.flexDirection = 'column';
-      btn.innerHTML = `<strong>${p.name}</strong><span>$${Number(p.sellPrice).toFixed(2)}</span>`;
+      btn.innerHTML = `<strong>${p.name}</strong><span>${formatMoney(p.sellPrice)}</span>`;
       btn.onclick = () => { addProductToCart(p); closeModal('familyPickerModal'); };
       list.appendChild(btn);
     });
@@ -105,23 +105,24 @@ function deleteFamily(id) {
 }
 
 function renderFamiliesTable() {
+  const t = translations[currentLang];
   const tbody = document.getElementById('familiesTableBody');
   tbody.innerHTML = db.families.map(f => `
     <tr>
       <td><strong>${f.name}</strong></td>
-      <td>$${Number(f.buyPrice).toFixed(2)}</td>
-      <td>$${Number(f.sellPrice).toFixed(2)}</td>
+      <td>${formatMoney(f.buyPrice)}</td>
+      <td>${formatMoney(f.sellPrice)}</td>
       <td>${f.discount}%</td>
       <td>
-        <button class="btn btn-outline" onclick="editFamily('${f.id}')">Edit</button>
-        <button class="btn btn-danger" onclick="deleteFamily('${f.id}')">Del</button>
+        <button class="btn btn-outline" onclick="editFamily('${f.id}')">${t.editBtn}</button>
+        <button class="btn btn-danger" onclick="deleteFamily('${f.id}')">${t.delBtn}</button>
       </td>
     </tr>`).join('');
 }
 
 function populateFamilySelect() {
   const sel = document.getElementById('prodFamily');
-  sel.innerHTML = '<option value="">-- None --</option>' +
+  sel.innerHTML = `<option value="">${translations[currentLang].noneOption}</option>` +
     db.families.map(f => `<option value="${f.id}">${f.name}</option>`).join('');
 }
 
@@ -169,6 +170,7 @@ function deleteProduct(barcode) {
 }
 
 function renderProductsTable() {
+  const t = translations[currentLang];
   const tbody = document.getElementById('productsTableBody');
   tbody.innerHTML = db.products.map(p => {
     const fam = db.families.find(f => f.id === p.familyId);
@@ -177,11 +179,11 @@ function renderProductsTable() {
         <td><code>${p.barcode}</code></td>
         <td><strong>${p.name}</strong></td>
         <td>${fam ? fam.name : '-'}</td>
-        <td>$${Number(p.buyPrice).toFixed(2)}</td>
-        <td>$${Number(p.sellPrice).toFixed(2)}</td>
+        <td>${formatMoney(p.buyPrice)}</td>
+        <td>${formatMoney(p.sellPrice)}</td>
         <td>
-          <button class="btn btn-outline" onclick="editProduct('${p.barcode}')">Edit</button>
-          <button class="btn btn-danger" onclick="deleteProduct('${p.barcode}')">Del</button>
+          <button class="btn btn-outline" onclick="editProduct('${p.barcode}')">${t.editBtn}</button>
+          <button class="btn btn-danger" onclick="deleteProduct('${p.barcode}')">${t.delBtn}</button>
         </td>
       </tr>`;
   }).join('');
@@ -195,4 +197,5 @@ function showToast(msg) {
 }
 
 loadDB();
-setLang('en');
+setCurrency(currentCurrency);
+setLang(currentLang);
